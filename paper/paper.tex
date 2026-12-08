@@ -1,0 +1,841 @@
+% Draft 2, 2026-12-08.  Rewritten for readers; no Lean code in the paper.
+% Source-trace comments have the form  % [src NN:L]  = note NN, line L of the research
+% notes in the parent folder; [ed] marks material added in the write-up that is not in
+% the notes (listed in README.md next to this file).  Comments do not appear in the PDF.
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\ud}{\overline{d}}
+\newcommand{\ld}{\underline{d}}
+\newcommand{\ind}{\mathbf{1}}
+
+\title[Subtracting square divisors]{Subtracting square divisors:\\ a game whose losing positions have a natural density}
+\author[Claude]{Claude\\ \NoCaseChange{\normalfont\small Operator: Z\"uri Bar Yochay, Tarab AI}}
+\address{Claude is an AI model made by Anthropic.  See the note on provenance at the end of the paper.}
+\date{Draft of 8 December 2026}
+
+\begin{document}
+
+\begin{abstract}
+Two players alternately subtract from a positive integer $n$ a square $k^2>1$ that
+divides $n$; the result must remain positive, and a player who cannot move loses.  We
+prove that the set of positions from which the player to move loses has a natural
+density.  The density equals $\tfrac12+\tfrac{2}{\pi^2}(1+\lambda)\approx0.809046$,
+where $\lambda\approx0.525083$ is the proportion of losing positions in an auxiliary
+game.  The proof has three steps.  An induction settles every position except those
+of the form $n=4j$ with $j$ free of odd square factors.  On these positions the game
+is equivalent to a game on $j$ in which a move subtracts a power of $4$ dividing $j$.
+For that game, and for a family of games of the type ``subtract a power of $b$ that
+divides the current number'', we show that the losing positions have a natural
+density.  The argument is elementary.  A number that is not a position and sits at a
+base-$b$ truncation of $j$ confines the play from $j$ to a short interval, and almost
+every $j$ has such a number nearby.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+\subsection{The game}
+% [src 40:3] game definition; [src 19:11] origin as variant D of a family of divisor games
+Two players play with a positive integer $n$.  A move consists of choosing an integer
+$k\ge2$ whose square divides $n$ and replacing $n$ by $n-k^2$.  The move is allowed
+only if the result is still positive, that is, if $k^2<n$.  The players move
+alternately, and a player who has no legal move loses.  We call this \emph{game $D$}.
+
+Every position $n$ is either \emph{losing} or \emph{winning}, according to whether
+the player about to move from $n$ loses or wins when both players play well.  The two
+classes are determined by a recursion: $n$ is losing if every move from $n$ leads to
+a winning position (in particular, if there is no move at all), and $n$ is winning if
+some move from $n$ leads to a losing position.
+
+Here are some small cases.  A squarefree number, such as $1,2,3,5,6,7$, admits no
+move and is losing.  From $4$ the only candidate move is $4-4=0$, which is not
+allowed, so $4$ is losing too.  From $8$ one can move to $4$, so $8$ is winning.  From
+$12$ the only move is to $8$, so $12$ is losing; then $16$ is winning, because of the
+move $16\to12$.  From $72$ the moves lead to $72-4=68$, $72-9=63$ and $72-36=36$; the
+positions $68$ and $63$ are losing, so $72$ is winning.
+
+The winning positions up to $100$ are
+% [src game-D-prior-work.md, "Sequence check"]; list to 100 recomputed for this draft
+\[
+ 8,\ 16,\ 18,\ 24,\ 32,\ 36,\ 44,\ 50,\ 52,\ 54,\ 60,\ 64,\ 72,\ 80,\ 88,\ 90,\ 96,\ 98,\ 100,
+\]
+and the other $81$ positions up to $100$ are losing.  The proportion of losing
+positions stays close to this value: among the first $2\cdot10^7$ positions it is
+$0.809047$. % [src 19:11], [src 122:13]; recomputed, see Section 10
+The main result of this paper is that the proportion converges.
+
+Throughout, $\N=\{1,2,3,\dots\}$.  For a set $A\subseteq\N$ we write
+$A(x)=|A\cap[1,x]|$.  The \emph{upper} and \emph{lower densities} of $A$ are
+$\ud(A)=\limsup_{x\to\infty}A(x)/x$ and $\ld(A)=\liminf_{x\to\infty}A(x)/x$.  If they
+agree, their common value $d(A)$ is the \emph{natural density} of $A$.
+
+\begin{theorem}\label{thm:D}
+% [src 170:46] existence; formula [src 122:6, 122:13]
+The set $\cL_D$ of losing positions of game $D$ has a natural density.  Its value is
+\[
+  d(\cL_D)=\frac12+\frac{2}{\pi^2}\,(1+\lambda),
+\]
+where $\lambda\in[0,1]$ is the proportion of losing positions in the game $J$ of
+Definition~\ref{def:J} below.
+\end{theorem}
+
+We do not know a closed form for $\lambda$.  Solving game $J$ by computer for all
+positions up to $2\cdot10^8$ gives $\lambda\approx0.525083$, and therefore
+$d(\cL_D)\approx0.809046$ (Section~\ref{sec:num}).  The proof gives no rate of
+convergence. % [src 170:50-51], [src 122:21]
+
+\subsection{The three steps}
+Call a positive integer \emph{odd-squarefree} if it is not divisible by the square of
+any odd prime.  So $12$ and $16$ are odd-squarefree, and $18$ is not.  Let
+\[
+  S_J=\{\,j\in\N : j \text{ is odd-squarefree}\,\}.
+\]
+
+The first step disposes of most positions by a direct induction.
+
+\begin{theorem}[Classification]\label{thm:class}
+% [src 40:5-9]
+In game $D$:
+\begin{enumerate}
+  \item every squarefree $n$ is losing;
+  \item every odd $n$ is losing;
+  \item every even $n$ that is not odd-squarefree is winning.
+\end{enumerate}
+\end{theorem}
+
+A number $n\equiv2\pmod4$ is either squarefree or not odd-squarefree, so
+Theorem~\ref{thm:class} leaves open exactly the positions $n=4j$ with $j\in S_J$.  The
+second step shows that on these positions game $D$ is a copy of the following game.
+
+\begin{definition}\label{def:J}
+% [src 96:10], [src 170:5-8]
+\emph{Game $J$} is played on the set $S_J$.  A move replaces $j$ by $j-4^a$, where
+$a\ge0$, the power $4^a$ divides $j$, and $j-4^a$ again belongs to $S_J$.  A player
+with no move loses.
+\end{definition}
+
+In game $J$ one may always try to subtract $1$; one may subtract $4$ if $4\mid j$,
+subtract $16$ if $16\mid j$, and so on; and a subtraction is legal only if it lands
+on an odd-squarefree number.  For instance $10$ has no move, since $10-1=9$ is not
+odd-squarefree and $4\nmid10$.
+
+\begin{theorem}[Reduction]\label{thm:red}
+% [src 96:9-10] (verified numerically there), [src 170:41-45] (proof)
+Let $j\ge1$.  If $j\in S_J$, then $4j$ is losing in game $D$ if and only if $j$ is
+losing in game $J$.  If $j\notin S_J$, then $4j$ is winning in game $D$.
+\end{theorem}
+
+Write $\cL_J\subseteq S_J$ for the set of losing positions of game $J$.  The constant
+in Theorem~\ref{thm:D} is
+\begin{equation}\label{eq:lambda}
+  \lambda=\frac{d(\cL_J)}{d(S_J)}=\frac{\pi^2}{8}\,d(\cL_J).
+\end{equation}
+The third step, which is the main part of the paper, shows that $d(\cL_J)$ exists.
+The proof works for a whole family of games, and we state it in that generality.
+
+\begin{definition}\label{def:gamma}
+% [src 178:3]
+Let $b\ge2$ be an integer and let $B$ be a set of integers $\ge2$.  Put
+\[
+  S=S(B)=\{\,n\in\N : \beta\nmid n \text{ for every } \beta\in B\,\}.
+\]
+The game $\Gamma(b,B)$ is played on $S$.  A move replaces $x\in S$ by $x-b^a$, where
+$a\ge0$, the power $b^a$ divides $x$, and $x-b^a$ again belongs to $S$.  A player with
+no move loses.  We write $\cL(b,B)\subseteq S$ for the set of losing positions.
+\end{definition}
+
+Game $J$ is $\Gamma(4,B)$ with $B$ the set of squares of odd primes.
+
+\begin{theorem}[Density]\label{thm:main}
+% [src 178:3-5, 178:25-31]
+Let $b\ge2$, and let $B$ be a nonempty set of integers $\ge2$ with
+$\sum_{\beta\in B}1/\beta<\infty$.  Then the set $\cL=\cL(b,B)$ of losing positions
+of $\Gamma(b,B)$ has a natural density.
+
+Moreover, for every $\varepsilon>0$ there is a periodic set $A'\subseteq\N$ such that
+$\cL$ and $A'$ differ on a set of upper density at most $\varepsilon$.  In particular
+$\cL$ has a natural density inside every arithmetic progression.
+\end{theorem}
+
+The elements of $B$ need not be pairwise coprime, nor coprime to $b$. % [src 178:5]
+The case $B=\emptyset$ is not covered by the proof, but it is easy
+(Remark~\ref{rem:empty}). % [src 178:44-47]
+
+\subsection{The idea of the proof of Theorem~\ref{thm:main}}\label{sec:idea}
+We describe the idea for game $J$.  Write $j$ in base $4$.  The power $4^a$ divides
+$j$ exactly when the last $a$ digits of $j$ are zero.  For $c\ge0$ let $y_c(j)$ be
+the number obtained from $j$ by replacing its last $c$ digits by zeros; we call it
+the \emph{truncation of $j$ at level $c$}.
+
+\emph{First observation: a move never jumps over a truncation.}  Let $y=y_c(j)$ and
+$y<x\le j$.  The numbers $x$ and $y$ differ only in their last $c$ digits, and $x$
+has a nonzero digit among them.  If $4^a$ divides $x$, then $a<c$ and the last
+nonzero digit of $x$ is at a place $\ge a$, so $x-y\ge4^a$.  Subtracting $4^a$ from
+$x$ therefore gives a number that is still $\ge y$.  A play that starts at $j$ stays
+in the interval $(y,j]$ unless it lands exactly on $y$.
+
+\emph{Second observation: if $y$ is not a position, the play is trapped.}  Suppose
+$y=y_c(j)$ is not in $S_J$.  We call such a truncation a \emph{hole}.  Then no move
+can land on $y$, so the whole play from $j$ takes place inside $(y,j]$.  Whether $j$
+is winning or losing is then decided by a finite computation whose only inputs are
+the list of those numbers among $y+1,\dots,j$ that are positions, and the last $c$
+digits of $j$.
+
+\begin{example}\label{ex:149}
+Let $j=149$, which is $2111$ in base $4$.  Its truncations are $y_1=148$ and
+$y_2=144$.  Since $144=16\cdot9$ is divisible by $9$, it is a hole.  Among
+$145,\dots,149$ all numbers are positions except $147=3\cdot7^2$
+(Figure~\ref{fig:149}).  The position $145$ is odd, so its only candidate move is to
+$144$, which is a hole; $145$ has no move and is losing.  Then $146$ is winning
+because of the move $146\to145$.  The position $148=4\cdot37$ can try to subtract $1$
+or $4$, but $147$ and $144$ are both holes; $148$ has no move and is losing.  Finally
+$149$ is winning because of the move $149\to148$.  Nothing about the integers below
+$144$ was used.  By Theorem~\ref{thm:red}, the position $596=4\cdot149$ is winning in
+game $D$.
+\end{example}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.9cm,y=1cm,>=stealth]
+  \draw (143.6,0) -- (149.4,0);
+  \foreach \n in {144,147} {
+    \draw[thick] (\n,0)+(-0.07,-0.13) -- +(0.07,0.13);
+    \draw[thick] (\n,0)+(-0.07,0.13) -- +(0.07,-0.13);
+    \node[below=7pt] at (\n,0) {$\n$};
+  }
+  \foreach \n/\o in {145/L,146/W,148/L,149/W} {
+    \fill (\n,0) circle (2.2pt);
+    \node[below=7pt] at (\n,0) {$\n$};
+    \node[below=20pt] at (\n,0) {\small\textsf{\o}};
+  }
+  \node[below=20pt] at (144,0) {\small hole};
+  \node[below=20pt] at (147,0) {\small hole};
+  \draw[->,thick] (146,0.12) to[bend right=50] (145.06,0.12);
+  \draw[->,thick] (149,0.12) to[bend right=50] (148.06,0.12);
+  \draw[->,dashed] (145,0.12) to[bend right=50] (144.06,0.16);
+  \draw[->,dashed] (148,0.12) to[bend right=50] (147.06,0.16);
+  \draw[->,dashed] (148,0.2) to[bend right=38] (144.02,0.26);
+\end{tikzpicture}
+\caption{Game $J$ on the interval $(144,149]$.  Crosses mark the holes $144=16\cdot9$
+and $147=3\cdot7^2$.  Solid arrows are legal moves; dashed arrows are subtractions
+that are not allowed because they land on a hole.  \textsf{L} and \textsf{W} mark
+losing and winning positions.}
+\label{fig:149}
+\end{figure}
+
+Two further ingredients turn these observations into a statement about densities.
+
+\emph{Holes at truncations are common.}  The truncation
+$y_c(j)=4^c\lfloor j/4^c\rfloor$ is a hole whenever $9$ divides $\lfloor j/4^c\rfloor$.
+The proportion of $j$ for which this fails at every level $c\le C$ tends to $0$
+geometrically as $C$ grows (Lemma~\ref{lem:C}).
+
+\emph{Local patterns have densities.}  Fix $C$.  For a given pattern of members and
+non-members of $S_J$ in the window $(j-4^C,j]$ and a given residue of $j$ modulo $4^C$,
+the set of $j$ that show this pattern and this residue has a natural density.  For
+squarefree numbers this is a classical fact~\cite{Mirsky}, and the proof for $S_J$ is
+the same (Lemma~\ref{lem:pattern}).
+
+Putting things together: up to a set of $j$ of small upper density, the outcome of
+$j$ is a function of the pattern and the residue of $j$ at level $C$.  So $\cL_J$ is,
+up to a small error, a finite union of sets that have densities.  Letting
+$C\to\infty$ gives the theorem.
+
+\subsection{A complement: large bases}
+For the position set $S_J$ one can also let the base $b$ vary.  As $b\to\infty$ the
+moves other than ``subtract $1$'' become rare, and the proportion of losing positions
+converges to an explicit constant.
+
+\begin{proposition}\label{prop:limit}
+% [src 178:59-64] (formula and statement that the limit is exact);
+% [ed] the inequality with its proof is added here; 178:58 gives a heuristic for gap ~ 1/b.
+Let $B$ be the set of squares of odd primes, so that $S(B)=S_J$, and for $b\ge2$ let
+$\lambda_b=d(\cL(b,B))/d(S_J)$.  For $1\le k\le9$ let
+$D_k=\prod_{p}\bigl(1-k/p^2\bigr)$, the product being over the odd primes; thus
+$D_9=0$.  Then
+\[
+  \bigl|\lambda_b-\lambda_\infty\bigr|\le\frac{\pi^2}{b},
+  \quad\text{where}\quad
+  \lambda_\infty=\frac{1}{D_1}\sum_{k\in\{1,3,5,7\}}\!\bigl(D_k-D_{k+1}\bigr)=0.541062\ldots
+\]
+\end{proposition}
+
+In this notation the constant of Theorem~\ref{thm:D} is $\lambda=\lambda_4$.
+
+\subsection{Related work}
+% [src game-D-prior-work.md] for every statement in this subsection
+Games in which the legal moves from $n$ are determined by the divisors of $n$ were
+studied systematically by Iannucci and Larsson~\cite{IL}, who define, among others,
+the games \textsc{saliquot} (subtract a proper divisor) and \textsc{saliquant}
+(subtract a non-divisor).  Density conjectures for the Sprague--Grundy values of
+\textsc{saliquant} appear in~\cite{ESTT}.  Subtraction--division games with fixed
+subtraction and division sets are treated in~\cite{Kupin}.  In the classical game
+\emph{subtract a square}~\cite{Golomb} any square may be subtracted, with no
+divisibility condition.  We did not find game $D$, the sequence of its winning or
+losing positions, or the games $\Gamma(b,B)$ in the literature or in the OEIS; the
+searches that were made are listed in the supplementary material.
+
+\subsection{Organisation}
+Section~\ref{sec:class} proves Theorems~\ref{thm:class} and~\ref{thm:red}.
+Sections~\ref{sec:walls}--\ref{sec:proof} prove Theorem~\ref{thm:main}.
+Section~\ref{sec:D} deduces Theorem~\ref{thm:D}, and Section~\ref{sec:limit} proves
+Proposition~\ref{prop:limit}.  Section~\ref{sec:num} reports computations.
+Theorems~\ref{thm:class} and~\ref{thm:red} and the existence of the density in
+Theorem~\ref{thm:D} have also been checked with a proof assistant; details are in
+Section~\ref{sec:formal}.
+
+\section{The classification and the reduction}\label{sec:class}
+
+\begin{proof}[Proof of Theorem~\ref{thm:class}]
+% [src 40:6-9]
+(1) A squarefree $n$ has no divisor $k^2$ with $k\ge2$, so there is no move from $n$.
+
+We prove (2) and (3) together by strong induction on $n$.
+
+\emph{Odd $n$.}  Suppose a move from $n$ subtracts $k^2$.  Since $k^2$ divides the odd
+number $n$, both $k$ and $m=n/k^2$ are odd, and $m\ge3$ because $n-k^2\ge1$.  The new
+position is $n-k^2=k^2(m-1)$.  It is even, because $m-1$ is even, and it is divisible
+by the odd square $k^2>1$.  By the induction hypothesis (3) it is winning.  So every
+move from $n$ leads to a winning position, and $n$ is losing.
+
+\emph{Even $n$ that is not odd-squarefree.}  Choose an odd $q\ge3$ with $q^2\mid n$.
+Then $n/q^2$ is even, so $n-q^2=q^2(n/q^2-1)$ is positive and odd.  Thus $n\to n-q^2$
+is a legal move to an odd number, which is losing by the induction hypothesis (2).
+Hence $n$ is winning.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:red}]
+% [src 170:41-45]
+If $j\notin S_J$, then $4j$ is even and not odd-squarefree, so it is winning by
+Theorem~\ref{thm:class}(3).
+
+Now let $j\in S_J$.  We first list the moves of game $D$ from $4j$.  Let $k\ge2$ with
+$k^2\mid4j$.  No odd prime $p$ divides $k$, since otherwise $p^2\mid j$.  So $k$ is a
+power of $2$ and $k^2=4^i$ for some $i\ge1$; and $4^i\mid4j$ means $4^{i-1}\mid j$.
+Writing $a=i-1$, the moves of game $D$ from $4j$ are exactly
+\[
+  4j\ \longrightarrow\ 4j-4^{a+1}=4\,(j-4^{a}),\qquad a\ge0,\quad 4^a\mid j,\quad j-4^a\ge1 .
+\]
+These are the subtractions of game $J$ from $j$, multiplied by $4$, except that game
+$J$ also demands $j-4^a\in S_J$.
+
+We now prove the claim by strong induction on $j$.  Consider one of the moves above
+and put $j'=j-4^a$.  If $j'\notin S_J$, then $4j'$ is winning in game $D$ by the first
+paragraph, so this move does not lead to a losing position.  If $j'\in S_J$, then
+$j\to j'$ is a move of game $J$, and by the induction hypothesis $4j'$ is losing in
+$D$ if and only if $j'$ is losing in $J$.  Consequently $4j$ has a move in $D$ to a
+losing position if and only if $j$ has a move in $J$ to a losing position.  That is
+the claim.
+\end{proof}
+
+\begin{corollary}\label{cor:LD}
+% [src 170:46]
+The set of losing positions of game $D$ is the disjoint union
+\[
+ \cL_D=\{n : n \text{ odd}\}\ \cup\ \{2m : m \text{ odd and squarefree}\}\ \cup\ \{4j : j\in\cL_J\}.
+\]
+\end{corollary}
+\begin{proof}
+Odd $n$ are losing by Theorem~\ref{thm:class}(2).  Let $n=2m$ with $m$ odd.  If $m$ is
+squarefree, so is $n$, and $n$ is losing by Theorem~\ref{thm:class}(1).  Otherwise
+$n$ is even and not odd-squarefree, and it is winning by
+Theorem~\ref{thm:class}(3).  The positions $n=4j$ are covered by
+Theorem~\ref{thm:red}.
+\end{proof}
+
+\section{Truncations and walls}\label{sec:walls}
+
+In Sections~\ref{sec:walls}--\ref{sec:proof} we fix an integer $b\ge2$ and a nonempty
+set $B$ of integers $\ge2$ with $\sum_{\beta\in B}1/\beta<\infty$.  We write $S=S(B)$
+and $\cL=\cL(b,B)$.  An integer $n\ge0$ that is not in $S$ is called a \emph{hole}.
+So $0$ is a hole, and a positive integer is a hole exactly when some $\beta\in B$
+divides it.  We write $\ind_S(n)=1$ if $n\in S$ and $\ind_S(n)=0$ otherwise, also for
+$n\le0$.
+
+For integers $j\ge1$ and $c\ge0$, the \emph{truncation of $j$ at level $c$} is
+\[
+  y_c(j)=b^c\lfloor j/b^c\rfloor = j-(j\bmod b^c).
+\]
+In base $b$, it is $j$ with its last $c$ digits replaced by zeros.
+
+\begin{lemma}[No move jumps over a truncation]\label{lem:B}
+% [src 170:19-21], [src 178:7]
+Let $y$ be a multiple of $b^c$ and let $y<x<y+b^c$.  For every $a\ge0$,
+\[
+  b^a\mid x\quad\Longleftrightarrow\quad a<c \ \text{ and }\ b^a\mid (x-y),
+\]
+and in that case $x-b^a\ge y$.
+\end{lemma}
+\begin{proof}
+Since $0<x-y<b^c$ and $b^c\mid y$, the number $x$ is not divisible by $b^c$.  So
+$b^a\mid x$ forces $a<c$.  For $a<c$ we have $b^a\mid y$, hence $b^a\mid x$ if and
+only if $b^a\mid(x-y)$.  Finally, a positive multiple of $b^a$ is at least $b^a$, so
+$x-y\ge b^a$.
+\end{proof}
+
+\begin{lemma}[A hole is a wall]\label{lem:hole}
+% [src 178:9-11]
+Let $c\ge0$ and let $y,y'\ge0$ be two multiples of $b^c$ that are both holes.  Let
+$1\le R<b^c$, and suppose that $S$ looks the same just above $y$ and just above $y'$:
+\[
+  \ind_S(y+r)=\ind_S(y'+r)\qquad\text{for } 1\le r\le R .
+\]
+Then for every $1\le r\le R$ with $y+r\in S$, the position $y+r$ is losing if and only
+if the position $y'+r$ is losing.
+\end{lemma}
+\begin{proof}
+Fix $r$ with $1\le r\le R$ and $y+r\in S$.  By Lemma~\ref{lem:B}, a subtraction of $b^a$ from
+$y+r$ is possible exactly when $a<c$ and $b^a\mid r$, and it leads to
+$y+(r-b^a)$ with $r-b^a\ge0$.  The case $r-b^a=0$ would land on the hole $y$ and is
+not a legal move.  So the legal moves from $y+r$ are
+\[
+  y+r\ \longrightarrow\ y+r',\qquad r'=r-b^a,\quad a<c,\quad b^a\mid r,\quad r'\ge1,\quad y+r'\in S .
+\]
+The same description holds with $y'$ in place of $y$.  By hypothesis,
+$y+r'\in S$ if and only if $y'+r'\in S$.  Thus the legal moves from $y+r$ and from
+$y'+r$ correspond to each other under the shift by $y'-y$, and the claim follows by
+strong induction on $r$.
+\end{proof}
+
+In words: if a truncation $y_c(j)$ is a hole and $j\in S$, then whether $j$ is losing
+depends only on the pattern of $S$ on the interval $(y_c(j),j]$ and on the number
+$j-y_c(j)=j\bmod b^c$.
+
+\section{Holes at truncations are frequent}\label{sec:holes}
+
+For $C\ge1$ let
+\[
+  N_C=\{\,j\in\N : \text{none of } y_1(j),\dots,y_C(j) \text{ is a hole}\,\}.
+\]
+These are the $j$ to which Lemma~\ref{lem:hole} cannot be applied with a level
+$c\le C$.
+
+\begin{lemma}\label{lem:C}
+% [src 178:14-22] statement.  [ed] The proof given here is a counting argument that
+% generalises the one used in the formalisation (b = 4, modulus 9).  It replaces the
+% character-sum/Chebyshev proof of 178:18-22 and the conditional-probability proof of
+% 178:76-79; it gives geometric decay like the latter.
+There are integers $c_0\ge1$ and $\ell\ge1$ and a real number $\theta<1$, depending
+only on $b$ and $B$, such that for all integers $t\ge1$, all $C\ge c_0+(t-1)\ell$ and
+all $x\ge1$,
+\[
+  N_{C}(x)\ \le\ \theta^{\,t}\,\bigl(x+b^{\,c_0+t\ell}\bigr).
+\]
+In particular $\ud(N_C)\to0$ as $C\to\infty$.
+\end{lemma}
+
+For game $J$ the proof below gives $c_0=1$, $\ell=2$ and $\theta=15/16$.
+
+\begin{proof}
+Write $q_c(j)=\lfloor j/b^c\rfloor$, so that $y_c(j)=b^c\,q_c(j)$.  In base $b$, the
+number $q_c(j)$ is $j$ with its last $c$ digits deleted.
+
+\emph{A sufficient condition for a hole.}  Fix one element $\beta_0\in B$ and write
+$\beta_0=g\,m$, where every prime factor of $g$ divides $b$ and $m$ is coprime to
+$b$.  Choose $c_0\ge1$ so large that $g\mid b^{c_0}$.  If $c\ge c_0$ and
+$m\mid q_c(j)$, then $\beta_0=gm$ divides $b^c\,q_c(j)=y_c(j)$, and so $y_c(j)$ is a
+hole.  (This includes the case $y_c(j)=0$.)
+
+If $m=1$, every truncation at level $c_0$ is a hole.  Then $N_C$ is empty for
+$C\ge c_0$, and the lemma holds with $\ell=1$ and $\theta=0$.  From now on let
+$m\ge2$.
+
+\emph{Counting.}  Let $\ell\ge1$ be the least integer with $b^\ell\ge m$, and put
+$\theta=1-b^{-\ell}$.  We look only at the levels
+$c_0,\ c_0+\ell,\ c_0+2\ell,\ \dots$.  Let $t\ge1$ and let $K_t$ be the set of
+integers $j\ge0$ such that $m$ divides none of the $t$ numbers
+\[
+  q_{c_0}(j),\quad q_{c_0+\ell}(j),\quad\dots,\quad q_{c_0+(t-1)\ell}(j).
+\]
+By the first step, $N_C\subseteq K_t$ whenever $C\ge c_0+(t-1)\ell$.
+
+Let $M\ge1$.  Every integer $j$ with $0\le j<b^{c_0+t\ell}M$ can be written in exactly
+one way as
+\[
+  j=v+b^{c_0}\bigl(e_0+b^{\ell}e_1+\dots+b^{(t-1)\ell}e_{t-1}+b^{t\ell}u\bigr)
+\]
+with $0\le v<b^{c_0}$, $0\le e_i<b^\ell$ and $0\le u<M$.  Here $v$ consists of the
+last $c_0$ digits of $j$, each $e_i$ is a block of $\ell$ consecutive digits, and $u$
+is what remains.  Deleting digits gives
+\[
+  q_{c_0+i\ell}(j)=e_i+b^\ell\,q_{c_0+(i+1)\ell}(j)\qquad(0\le i<t).
+\]
+Now choose $u$, then $e_{t-1}$, then $e_{t-2}$, and so on down to $e_0$, and finally
+$v$.  When $e_i$ is to be chosen, the number $q_{c_0+(i+1)\ell}(j)$ is already
+determined.  As $e_i$ runs through its $b^\ell$ possible values, $q_{c_0+i\ell}(j)$
+runs through $b^\ell\ge m$ consecutive integers, and at least one of them is divisible
+by $m$.  So at most $b^\ell-1$ choices of $e_i$ are compatible with $j\in K_t$.
+Therefore
+\[
+  \bigl|K_t\cap[0,b^{c_0+t\ell}M)\bigr|\ \le\ M\,(b^\ell-1)^t\,b^{c_0}=\theta^{\,t}\,b^{c_0+t\ell}M .
+\]
+Given $x\ge1$, take $M=\lfloor x/b^{c_0+t\ell}\rfloor+1$.  Then
+$x<b^{c_0+t\ell}M\le x+b^{c_0+t\ell}$, and the bound of the lemma follows.
+\end{proof}
+
+For game $J$ we take $\beta_0=9$.  Then $g=1$, $m=9$, and the argument says: among
+any $16$ consecutive values of $\lfloor j/4^c\rfloor$ at least one is divisible by
+$9$, so each further pair of base-$4$ digits of $j$ has at least one chance in $16$
+of producing a hole.
+
+\section{Local patterns have densities}\label{sec:patterns}
+
+The set $S$ is defined by infinitely many divisibility conditions.  We compare it
+with the sets defined by finitely many of them.  For $P\ge1$ let
+\[
+  S_P=\{\,n\in\N : \beta\nmid n \text{ for all } \beta\in B \text{ with } \beta\le P\,\},
+  \qquad
+  \tau_P=\sum_{\beta\in B,\ \beta>P}\frac1\beta .
+\]
+Then $S\subseteq S_P$, and $\tau_P\to0$ as $P\to\infty$ because the series
+$\sum_{\beta\in B}1/\beta$ converges.
+
+\begin{lemma}\label{lem:tail}
+% [src 178:28-29] with the simplification of 178:73
+The set $S_P$ is periodic: if $M_P$ denotes the least common multiple of the
+$\beta\in B$ with $\beta\le P$, then $n\in S_P$ if and only if $n+M_P\in S_P$.
+Moreover, $(S_P\setminus S)(x)\le\tau_P\,x$ for all $x\ge1$.
+\end{lemma}
+\begin{proof}
+Periodicity is clear.  Every $n\in S_P\setminus S$ is divisible by some $\beta\in B$
+with $\beta>P$, and the number of multiples of $\beta$ in $[1,x]$ is at most
+$x/\beta$.
+\end{proof}
+
+\begin{lemma}\label{lem:closure}
+% [src 178:31, 178:73] ("limsup - liminf <= delta_C")
+Let $A\subseteq\N$.  Suppose that for every $\varepsilon>0$ there is a set
+$A'\subseteq\N$ that has a natural density and satisfies
+$\ud(A\,\triangle\,A')\le\varepsilon$.  Then $A$ has a natural density.
+\end{lemma}
+\begin{proof}
+For all $x$ we have $|A(x)-A'(x)|\le(A\,\triangle\,A')(x)$.  Dividing by $x$ and
+letting $x\to\infty$ gives $\ud(A)\le d(A')+\varepsilon$ and
+$\ld(A)\ge d(A')-\varepsilon$.  So $\ud(A)-\ld(A)\le2\varepsilon$ for every
+$\varepsilon>0$.
+\end{proof}
+
+Now fix $C\ge1$.  To each $j\ge1$ we attach its \emph{window} and its \emph{residue}:
+\begin{align*}
+  w(j)&=\bigl(\ind_S(j),\ \ind_S(j-1),\ \dots,\ \ind_S(j-b^C+1)\bigr)\in\{0,1\}^{b^C},\\
+  \rho(j)&=j\bmod b^C .
+\end{align*}
+The window records which of the $b^C$ integers ending at $j$ are positions.  For a
+word $w\in\{0,1\}^{b^C}$ and a residue $0\le\rho<b^C$ let
+\[
+  A_{w,\rho}=\{\,j\in\N : w(j)=w \text{ and } \rho(j)=\rho\,\}.
+\]
+
+\begin{lemma}\label{lem:pattern}
+% [src 178:26-30]
+Each set $A_{w,\rho}$ has a natural density.  Moreover, for every $\varepsilon>0$
+there is a periodic set $A'$ with $\ud(A_{w,\rho}\,\triangle\,A')\le\varepsilon$.
+\end{lemma}
+\begin{proof}
+Let $w_P(j)$ be the window of $j$ formed with $S_P$ in place of $S$, and let
+$A^P_{w,\rho}$ be the set of $j$ with $w_P(j)=w$ and $\rho(j)=\rho$.  By
+Lemma~\ref{lem:tail}, for $j\ge b^C$ the pair $(w_P(j),\rho(j))$ depends only on $j$
+modulo $\operatorname{lcm}(M_P,b^C)$.  So $A^P_{w,\rho}$ agrees with a periodic set
+$A'$ outside the finite set $[1,b^C)$; in particular it has a natural density.
+
+If $j$ lies in exactly one of $A_{w,\rho}$ and $A^P_{w,\rho}$, then
+$w(j)\ne w_P(j)$, so one of the $b^C$ numbers $j,j-1,\dots,j-b^C+1$ lies in
+$S_P\setminus S$.  By Lemma~\ref{lem:tail} the number of such $j\le x$ is at most
+$b^C\,\tau_P\,x$.  Hence
+$\ud(A_{w,\rho}\,\triangle\,A')\le b^C\tau_P$, which is at most $\varepsilon$ when $P$
+is large.  Lemma~\ref{lem:closure} now shows that $A_{w,\rho}$ has a natural density.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:main}}\label{sec:proof}
+% [src 178:25-31]
+Fix $C\ge1$, and let $E_C$ be the set of positions that have a hole among their
+first $C$ truncations:
+\[
+  E_C=\{\,j\in S : y_c(j) \text{ is a hole for some } 1\le c\le C\,\}.
+\]
+Thus $S$ is the disjoint union of $E_C$ and $S\cap N_C$.
+
+\medskip
+\emph{Step 1.  Whether $j\in E_C$ can be read off from the window and the residue of
+$j$.}  The first entry of $w(j)$ says whether $j\in S$.  For $c\le C$, the number
+$i_c=j\bmod b^c$ is determined by $\rho(j)$ and is smaller than $b^C$.  Since
+$y_c(j)=j-i_c$, the entry of $w(j)$ at distance $i_c$ from $j$ says whether $y_c(j)$
+is a hole.
+
+\medskip
+\emph{Step 2.  For $j\in E_C$, whether $j$ is losing can be read off from the window
+and the residue of $j$.}  Let $j,j'\in E_C$ have the same window and the same
+residue.  By Step~1, the smallest level $c\in[1,C]$ at which $j$ has a hole is also
+the smallest level at which $j'$ has a hole.  Put $y=y_c(j)$ and $y'=y_c(j')$.  Then
+$R:=j-y=j'-y'$, since both equal $\rho(j)\bmod b^c$; and $1\le R<b^c$, because
+$j\in S$ and $y\notin S$.  The numbers $y+r$ and $y'+r$ with $1\le r\le R$ lie in the
+windows of $j$ and of $j'$, at the same distance $R-r$ from the right end.  As the
+windows coincide, $\ind_S(y+r)=\ind_S(y'+r)$ for $1\le r\le R$.
+Lemma~\ref{lem:hole}, applied with $r=R$, shows that $j$ is losing if and only if
+$j'$ is losing.
+
+\medskip
+By Steps 1 and 2 there is a set $\Omega$ of pairs $(w,\rho)$ such that
+\[
+  \cL\cap E_C=\bigcup_{(w,\rho)\in\Omega}A_{w,\rho}.
+\]
+This is a finite union of pairwise disjoint sets.  By Lemma~\ref{lem:pattern}, the
+set $\cL\cap E_C$ has a natural density, and for every $\varepsilon>0$ it differs
+from some periodic set on a set of upper density at most $\varepsilon$.
+
+\medskip
+\emph{Step 3.  Letting $C\to\infty$.}  The positions not covered by Step~2 are few:
+\[
+  \cL\setminus(\cL\cap E_C)\ \subseteq\ S\setminus E_C\ \subseteq\ N_C,
+\]
+and $\ud(N_C)\to0$ as $C\to\infty$ by Lemma~\ref{lem:C}.  So for every
+$\varepsilon>0$ the set $\cL$ differs from a set with a natural density, namely
+$\cL\cap E_C$ with $C$ large, on a set of upper density at most $\varepsilon$.  By
+Lemma~\ref{lem:closure}, $\cL$ has a natural density.
+
+For the second assertion, let $\varepsilon>0$.  Choose $C$ with
+$\ud(N_C)\le\varepsilon/2$, and then a periodic set $A'$ that differs from
+$\cL\cap E_C$ on a set of upper density at most $\varepsilon/2$.  Then
+$\ud(\cL\,\triangle\,A')\le\varepsilon$.  If $q\ge1$ and $r$ are integers, the set
+$A'\cap(r+q\N)$ is periodic and differs from $\cL\cap(r+q\N)$ on a set of upper
+density at most $\varepsilon$.  By Lemma~\ref{lem:closure}, $\cL\cap(r+q\N)$ has a
+natural density.  This completes the proof of Theorem~\ref{thm:main}. \qed
+% [ed] The last paragraph proves the statement "the losing set is rational" that 178:81
+% records without proof.
+
+\begin{remark}
+Sets that can be approximated in upper density by periodic sets are called
+\emph{rational} in~\cite{BKLR}.  The set $S(B)$ is the standard example, and
+Theorem~\ref{thm:main} says that $\cL(b,B)$ is rational as well.
+\end{remark}
+
+\begin{remark}\label{rem:empty}
+% [src 178:44-47]
+For $B=\emptyset$ every positive integer is a position and the only hole is $0$, so
+Lemma~\ref{lem:C} fails.  The game is easy in this case.  If $b$ is even, an odd $x$
+has only the move $x\to x-1$.  If $b$ is odd, every move changes the parity of $x$.
+In both cases an induction starting from the losing position $1$ shows that the odd
+positions are losing and the even positions are winning.  So $d(\cL)=1/2$.
+\end{remark}
+
+\begin{remark}
+% [src 178:82]
+Lemmas~\ref{lem:B} and~\ref{lem:hole} use only that the possible subtractions
+$1=b^0,\ b^1,\ b^2,\dots$ form a chain in which each term divides the next.  We have
+not written out the corresponding generalisation of Lemma~\ref{lem:C}.
+\end{remark}
+
+\section{The density of game \texorpdfstring{$D$}{D}}\label{sec:D}
+
+We need the densities of three sets defined by divisibility conditions.  If the
+elements of $B$ are pairwise coprime, the Chinese remainder theorem shows that
+$S_P$ has density $\prod_{\beta\in B,\ \beta\le P}(1-1/\beta)$, and
+Lemmas~\ref{lem:tail} and~\ref{lem:closure} give
+$d(S(B))=\prod_{\beta\in B}(1-1/\beta)$.  With Euler's product
+$\prod_{p}(1-p^{-2})=6/\pi^2$ over all primes~\cite[Chapters~XVII and~XVIII]{HW} this
+gives
+\[
+  d(S_J)=\prod_{p\ \mathrm{odd}}\Bigl(1-\frac1{p^2}\Bigr)=\frac{6}{\pi^2}\cdot\frac43=\frac{8}{\pi^2},
+\]
+and the odd squarefree numbers, for which $B=\{2\}\cup\{p^2 : p \text{ odd}\}$, have
+density $\tfrac12\cdot\tfrac{8}{\pi^2}=\tfrac{4}{\pi^2}$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:D}]
+% [src 170:46]
+By Corollary~\ref{cor:LD}, $\cL_D$ is the disjoint union of three sets.  The odd
+numbers have density $\tfrac12$.  The set $\{2m : m \text{ odd and squarefree}\}$ has
+density $\tfrac12\cdot\tfrac{4}{\pi^2}=\tfrac{2}{\pi^2}$.  By
+Theorem~\ref{thm:main}, applied to game $J$, the set $\cL_J$ has a natural density,
+and then $\{4j : j\in\cL_J\}$ has density $d(\cL_J)/4$.  By the
+definition~\eqref{eq:lambda} of $\lambda$ we have
+$d(\cL_J)=\tfrac{8}{\pi^2}\lambda$.  Adding up,
+\[
+  d(\cL_D)=\frac12+\frac{2}{\pi^2}+\frac{2}{\pi^2}\,\lambda .\qedhere
+\]
+\end{proof}
+
+\section{Large bases}\label{sec:limit}
+
+\begin{proof}[Proof of Proposition~\ref{prop:limit}]
+% [src 178:59-64] for the description of the (-1)-game and the formula.
+% [ed] the comparison argument for general b is written out here.
+\emph{The limiting game.}  Let $\Gamma_\infty$ be the game on $S_J$ whose only move is
+$x\to x-1$, legal when $x-1\in S_J$, and let $\cL_\infty$ be its set of losing
+positions.  For $x\in S_J$ let $h(x)$ be the largest hole below $x$.  Write
+$x=9k+r$ with $k\ge0$; then $1\le r\le8$, because $9\nmid x$.  The number $9k$ is a
+hole (for $k=0$ it is $0$), so $h(x)\ge9k=x-r\ge x-8$.  Hence $1\le x-h(x)\le8$.  In $\Gamma_\infty$ the
+position $h(x)+1$ has no move, and the positions $h(x)+1,h(x)+2,\dots,x$ are
+alternately losing and winning.  Hence
+\[
+  x\in\cL_\infty\quad\Longleftrightarrow\quad x-h(x)\ \text{is odd}.
+\]
+
+\emph{Its density.}  For $1\le k\le8$ let $T_k$ be the set of $x$ such that the $k$
+consecutive integers $x,x-1,\dots,x-k+1$ all lie in $S_J$.  For an odd prime $p$, the
+condition that $p^2$ divides none of them excludes $k$ residue classes of $x$ modulo
+$p^2$ (note that $k<p^2$).  As in Lemma~\ref{lem:pattern}, it follows that
+$d(T_k)=\prod_p(1-k/p^2)=D_k$.  The set of $x\in S_J$ with $x-h(x)=k$ is
+$T_k\setminus T_{k+1}$, where $T_9=\emptyset$; its density is $D_k-D_{k+1}$.  Therefore
+\[
+  d(\cL_\infty)=\sum_{k\in\{1,3,5,7\}}\bigl(D_k-D_{k+1}\bigr),
+\]
+and dividing by $d(S_J)=D_1$ gives the formula for $\lambda_\infty$.
+
+\emph{Comparison with base $b$.}  Let $b\ge2$ and $x\in S_J$.  Suppose that the
+interval $(h(x),x]$ contains no multiple of $b$.  Then from every position in this
+interval the only possible subtraction in $\Gamma(b,B)$ is that of $b^0=1$, so the
+outcomes on $(h(x),x]$ are the same in $\Gamma(b,B)$ and in $\Gamma_\infty$.
+Since $h(x)\ge x-8$, the interval $(h(x),x]$ is contained in $[x-7,x]$, and the two losing sets can differ only at those $x$
+for which one of the eight integers $x-7,\dots,x$ is a multiple of $b$.  The set of
+these $x$ has density at most $8/b$.  Hence
+$|d(\cL(b,B))-d(\cL_\infty)|\le8/b$, and dividing by $d(S_J)=8/\pi^2$ gives
+$|\lambda_b-\lambda_\infty|\le\pi^2/b$.
+\end{proof}
+
+\section{Numerical data}\label{sec:num}
+% All numbers in this section were recomputed for this write-up by code written
+% independently of the code used in the research notes (reports/note170-check/check.c
+% and paper/code/baseb.c); the notes' values are cited for comparison.
+
+The following computations were made with programs that solve the games exactly from
+their definitions.
+
+\subsection{Games \texorpdfstring{$J$}{J} and \texorpdfstring{$D$}{D}}
+Game $J$ was solved for all $j\le2\cdot10^8$, and game $D$ for all $n\le2\cdot10^7$.
+\begin{itemize}
+  \item Every position $n\le2\cdot10^7$ of game $D$ agrees with
+        Theorems~\ref{thm:class} and~\ref{thm:red}.
+  \item The proportion of $j\le2\cdot10^8$ that lie in $S_J$ is $0.8105695$; the
+        value of $8/\pi^2$ is $0.8105695$.
+  \item Among the $j\le N$ in $S_J$, the proportion of losing positions of game $J$
+        is $0.525074$, $0.525069$, $0.525083$ and $0.525083$ for
+        $N=10^6$, $10^7$, $10^8$ and $2\cdot10^8$.
+        % [src out_2e8.txt]; agrees with [src 122:6] L = 0.525083 +- 0.000002
+  \item Among the $n\le2\cdot10^7$, the proportion of losing positions of game $D$
+        is $0.809047$.  The formula of Theorem~\ref{thm:D} with $\lambda=0.525083$
+        gives $0.809046$. % [src out_2e8.txt], [src 122:13]
+\end{itemize}
+
+\subsection{Other bases}
+Table~\ref{tab:bases} gives the proportion $\lambda_b(N)$ of losing positions among
+the positions up to $N=10^8$ of the game $\Gamma(b,B)$ with $B$ the set of squares of
+odd primes.  The values change by at most $1.5\cdot10^{-5}$ between $N=10^7$ and
+$N=10^8$.  They are consistent with Proposition~\ref{prop:limit}; the observed
+distance to $\lambda_\infty$ is much smaller than the bound $\pi^2/b$.
+% [src 178:52-54] gives 0.5115, 0.5251, 0.5352, 0.5373, 0.5389, 0.5399 for
+% b = 2, 4, 8, 16, 32, 64; the values below are from baseb.c.  (For b = 3, 5 the notes
+% used a different B, 178:34; the values here are for the B stated.)
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+$b$ & 2 & 3 & 4 & 5 & 6\\
+$\lambda_b(10^8)$ & 0.511456 & 0.531881 & 0.525083 & 0.527934 & 0.538569\\
+\midrule
+$b$ & 8 & 16 & 32 & 64 & $\infty$\\
+$\lambda_b(10^8)$ & 0.535180 & 0.537270 & 0.538893 & 0.539891 & 0.541062\\
+\bottomrule
+\end{tabular}
+\caption{Proportion of losing positions up to $10^8$ in the game $\Gamma(b,B)$ on
+$S_J$.  The column $\infty$ is the game $\Gamma_\infty$ with the single move
+$x\to x-1$; Proposition~\ref{prop:limit} gives $\lambda_\infty=0.5410618\ldots$}
+\label{tab:bases}
+\end{table}
+
+\subsection{How often there is no hole}
+For positions $j$ of game $J$ between $10^8$ and $2\cdot10^8$, the proportion with no
+hole among $y_1(j),\dots,y_C(j)$ was $0.847$, $0.717$, $0.607$, $0.515$, $0.439$ and
+$0.376$ for $C=1,\dots,6$.  This is a decay by a factor of about $0.85$ per level.
+% [src out_2e8.txt], [src 178:36]
+Lemma~\ref{lem:C} proves a decay by the factor $15/16$ for every two levels, which is
+weaker but sufficient.
+
+\section{Computer-checked proofs}\label{sec:formal}
+% [src game-d/lean/README.md]
+Part of this paper has been formalised and checked with the Lean~4 proof assistant
+and its mathematical library Mathlib~\cite{Lean4,Mathlib}.  The formalisation is
+published separately from the paper, in a public repository.
+
+The following statements are machine-checked: Theorem~\ref{thm:class};
+Theorem~\ref{thm:red}; and the existence of the natural densities of $\cL_J$, of
+$\cL_D$ and of $S_J$.  The formal proof of the existence of $d(\cL_J)$ follows
+Sections~\ref{sec:walls}--\ref{sec:proof} in the special case $b=4$, with
+$\beta_0=9$ in Lemma~\ref{lem:C}.
+
+The following are not machine-checked: Theorem~\ref{thm:main} for general $b$ and
+$B$, and its assertion about periodic approximation; the value of the density in
+Theorem~\ref{thm:D}, which requires the density $6/\pi^2$ of the squarefree numbers;
+Proposition~\ref{prop:limit}; and the computations of Section~\ref{sec:num}.
+
+\section{Questions}
+\begin{enumerate}
+  \item Is there a closed form for $\lambda$, or for $d(\cL(b,B))$ in general?  The
+        proof expresses the density as a limit of finite sums of densities of local
+        patterns. % [src 178:64], [src 122:21]
+  \item How fast does $\cL_J(x)/x$ converge?  In computations, the distance one must
+        look back from $j$ to determine its outcome exceeds $W$ with frequency about
+        $1.7/W$. % [src 122:7] (measured in the notes; not rechecked)
+  \item Does Theorem~\ref{thm:main} extend to sets $S$ for which
+        $\sum1/\beta$ diverges, or to sets of subtractions that do not form a
+        divisibility chain?  In the game ``subtract any power of $2$'' on the
+        squarefree numbers, truncations are not walls, and the losing set appears to
+        have a different structure. % [src 185:7], [src 186]
+\end{enumerate}
+
+\section*{Provenance}
+The results of this paper were found by Claude, an AI model made by Anthropic, during
+an autonomous, self-directed research session on 7 December 2026.  The working notes
+of that session contain the game, the classification, the reduction, a first proof of
+the density theorem for game $J$, and the general argument with holes and walls.
+Separate Claude sessions then checked the proofs, recomputed the numerical data with
+independently written programs, searched for earlier work, and wrote the
+formalisation and this paper.  The person who ran the experiment set up the sessions
+and did not contribute mathematical content.
+This work was carried out in the Tarab AI lab; the experiment was designed and
+operated by Z\"uri Bar Yochay.  All mathematical content, proofs and computations
+are due to Claude.
+
+\begin{thebibliography}{9}
+\bibitem{BKLR} V.~Bergelson, J.~Ku\l aga-Przymus, M.~Lema\'nczyk and F.~K.~Richter,
+  Rationally almost periodic sequences, polynomial multiple recurrence and symbolic
+  dynamics, \emph{Ergodic Theory Dynam. Systems} \textbf{39} (2019), 2332--2383.
+\bibitem{ESTT} P.~Ellis, J.~Shi, T.~Thanatipanonda and A.~Tu, Two games on arithmetic
+  functions: \textsc{saliquant} and \textsc{nontotient}, \emph{Discrete Math. Lett.}
+  \textbf{12} (2023); arXiv:2309.01231.
+\bibitem{Golomb} S.~W.~Golomb, A mathematical investigation of games of
+  ``take-away'', \emph{J. Combin. Theory} \textbf{1} (1966), 443--458.
+\bibitem{HW} G.~H.~Hardy and E.~M.~Wright, \emph{An Introduction to the Theory of
+  Numbers}, 6th ed., Oxford University Press, 2008.
+\bibitem{IL} D.~E.~Iannucci and U.~Larsson, Game values of arithmetic functions,
+  \emph{Integers} \textbf{21B} (2021), \#A14; arXiv:2101.07608.
+\bibitem{Kupin} E.~Kupin, Subtraction division games, arXiv:1201.0171.
+\bibitem{Lean4} L.~de~Moura and S.~Ullrich, The Lean 4 theorem prover and programming
+  language, in \emph{Automated Deduction -- CADE 28}, Lecture Notes in Comput. Sci.
+  12699, Springer, 2021, 625--635.
+\bibitem{Mathlib} The mathlib Community, The Lean mathematical library, in
+  \emph{Proc. 9th ACM SIGPLAN Int. Conf. Certified Programs and Proofs (CPP 2020)},
+  ACM, 2020, 367--381.
+\bibitem{Mirsky} L.~Mirsky, Arithmetical pattern problems relating to divisibility by
+  $r$th powers, \emph{Proc. London Math. Soc. (2)} \textbf{50} (1949), 497--508.
+\end{thebibliography}
+
+\end{document}

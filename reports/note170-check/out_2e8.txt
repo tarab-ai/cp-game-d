@@ -1,0 +1,27 @@
+J N=1000000  dens(S)=0.8105750 (8/pi^2=0.8105695)  L=0.525074  D-density formula=0.809045
+J N=10000000  dens(S)=0.8105726 (8/pi^2=0.8105695)  L=0.525069  D-density formula=0.809044
+J N=100000000  dens(S)=0.8105693 (8/pi^2=0.8105695)  L=0.525083  D-density formula=0.809046
+J N=200000000  dens(S)=0.8105695 (8/pi^2=0.8105695)  L=0.525083  D-density formula=0.809046
+D N=1000000  losing density=0.809024  mismatches vs 40+reduction=0
+D N=10000000  losing density=0.809044  mismatches vs 40+reduction=0
+D N=20000000  losing density=0.809047  mismatches vs 40+reduction=0
+D: residual n checked=4052851, residual with j not in S=0
+Lemma A (8-window): 2461351 instances, 0 violations;  4-window variant: 18929974 instances, 0 violations
+Cut solver, clean cut + Lemma A: 139842 tested, 0 disagreements
+Cut solver, hole cut (178):      481723 tested, 0 disagreements
+Cut solver, Lemma B with true y_c outcome, random c<=7: 567458 tested, 0 disagreements
+Lemma C, j in S uniform on [M/2,M] (+ j<=3e5): fraction with no clean / no hole / neither among y_1..y_C
+  C= 1  0.95770  0.84697  0.80466
+  C= 2  0.92020  0.71650  0.65150
+  C= 3  0.88491  0.60742  0.51992
+  C= 4  0.85213  0.51499  0.42576
+  C= 5  0.82204  0.43924  0.34635
+  C= 6  0.80388  0.37631  0.28571
+  C= 7  0.78648  0.32720  0.24504
+  C= 8  0.77003  0.27071  0.19780
+  C= 9  0.75356  0.15109  0.09929
+  C=10  0.74059  0.10907  0.06779
+  C=11  0.73795  0.09428  0.05752
+  C=12  0.73795  0.08030  0.04907
+  C=13  0.73795  0.08030  0.04907
+g_inf = prod_{p odd}(1-8/p^2) ~ 0.049228
