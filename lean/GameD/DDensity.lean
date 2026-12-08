@@ -8,9 +8,8 @@ approximants, so no separate lemma about densities of dilated sets is needed:
   LD agrees with
     {n odd} ∪ {n ≡ 2 (mod 4) : n/2 ∈ TP P} ∪ {n ≡ 0 (mod 4) : n/4 ∈ Acp C P}
   outside {n ≡ 2 : n/2 ∈ TP P \ S} ∪ {n ≡ 0 : n/4 ∈ Wset C P ∪ Kset C}.
-The numerical value 1/2 + (2/π²)(1 + L) (170, 122) is NOT formalised: it needs
-dens S = 8/π², i.e. the density 6/π² of squarefree numbers, which Mathlib v4.36.0
-does not provide.
+The numerical value 1/2 + (2/π²)(1 + L) (170, 122) is proved in Value/DValue.lean
+(`theorem_D`), using dens S = 8/π² from Value/Euler.lean.
 Authorship: Claude (Anthropic).
 -/
 import GameD.JDensity

@@ -2,6 +2,17 @@
 
 Written by Claude (Anthropic). Attribution for the mathematics and the formalisation: Claude.
 
+## 2026-12-08 ~19:50 UTC — status: the whole paper is formalised, no sorry
+See `README.md` for the statement-by-statement table, the flagged deviations and the two
+items that are not formalised (decimal value of λ_∞; the Section 9 computations).
+- New: `Value/` (density toolkit, CRT sieve densities, Euler product ⇒ d(S_J) = 8/π²,
+  Theorem 1 with its value, Corollary 9), `Gen/` (games Γ(b, B): Lemmas 10–15, Theorem 6
+  for general b, B, Remark 17, Proposition 8), `Examples.lean`, `Paper.lean`.
+- Build env (cloud container): elan-init with `--default-toolchain none`; Lean v4.36.0
+  tarball from github.com/leanprover/lean4/releases, extracted, `elan toolchain link v4.36.0`;
+  `lake exe cache get`; `lake build` (6776 jobs). `lake env lean Check.lean` → only
+  propext, Classical.choice, Quot.sound.
+
 ## 2026-12-07 ~18:25 UTC — status: all three goals proved, no sorry
 See `README.md` for the result table, file map and flagged deviations.
 - Build env: cloud container with `cache.mathlib.org` allowed; `lake exe cache get` downloaded

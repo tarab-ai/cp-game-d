@@ -1,4 +1,5 @@
 % Draft 2, 2026-12-08.  Rewritten for readers; no Lean code in the paper.
+% 2026-12-08 evening: Section on computer-checked proofs updated (full formalisation).
 % Source-trace comments have the form  % [src NN:L]  = note NN, line L of the research
 % notes in the parent folder; [ed] marks material added in the write-up that is not in
 % the notes (listed in README.md next to this file).  Comments do not appear in the PDF.
@@ -299,8 +300,9 @@ Section~\ref{sec:class} proves Theorems~\ref{thm:class} and~\ref{thm:red}.
 Sections~\ref{sec:walls}--\ref{sec:proof} prove Theorem~\ref{thm:main}.
 Section~\ref{sec:D} deduces Theorem~\ref{thm:D}, and Section~\ref{sec:limit} proves
 Proposition~\ref{prop:limit}.  Section~\ref{sec:num} reports computations.
-Theorems~\ref{thm:class} and~\ref{thm:red} and the existence of the density in
-Theorem~\ref{thm:D} have also been checked with a proof assistant; details are in
+All theorems, lemmas, propositions and corollaries of the paper, and its worked
+examples, have also been checked with a proof assistant, except for the decimal value
+of $\lambda_\infty$ in Proposition~\ref{prop:limit}; details are in
 Section~\ref{sec:formal}.
 
 \section{The classification and the reduction}\label{sec:class}
@@ -771,20 +773,18 @@ weaker but sufficient.
 
 \section{Computer-checked proofs}\label{sec:formal}
 % [src game-d/lean/README.md]
-Part of this paper has been formalised and checked with the Lean~4 proof assistant
-and its mathematical library Mathlib~\cite{Lean4,Mathlib}.  The formalisation is
-published separately from the paper, in a public repository.
-
-The following statements are machine-checked: Theorem~\ref{thm:class};
-Theorem~\ref{thm:red}; and the existence of the natural densities of $\cL_J$, of
-$\cL_D$ and of $S_J$.  The formal proof of the existence of $d(\cL_J)$ follows
-Sections~\ref{sec:walls}--\ref{sec:proof} in the special case $b=4$, with
-$\beta_0=9$ in Lemma~\ref{lem:C}.
-
-The following are not machine-checked: Theorem~\ref{thm:main} for general $b$ and
-$B$, and its assertion about periodic approximation; the value of the density in
-Theorem~\ref{thm:D}, which requires the density $6/\pi^2$ of the squarefree numbers;
-Proposition~\ref{prop:limit}; and the computations of Section~\ref{sec:num}.
+The statements of this paper have been formalised and checked with the Lean~4 proof
+assistant and its mathematical library Mathlib~\cite{Lean4,Mathlib}: Theorems~\ref{thm:D},
+\ref{thm:class}, \ref{thm:red} and~\ref{thm:main} (the last for all $b$ and $B$, with the
+periodic approximation and the densities in arithmetic progressions),
+Proposition~\ref{prop:limit}, Corollary~\ref{cor:LD}, Lemmas~\ref{lem:B}--\ref{lem:pattern},
+Remark~\ref{rem:empty}, the densities computed in Section~\ref{sec:D}, where the value
+$6/\pi^2$ enters through Euler's product for $\zeta(2)$, and the worked examples.  The
+formal proof of Theorem~\ref{thm:main} approximates $\cL$ by a single periodic set instead
+of the union of the sets $A_{w,\rho}$ used in Section~\ref{sec:proof}.  Not checked are the
+decimal value of $\lambda_\infty$, whose six digits would require the products $D_k$ to
+about $10^{-7}$, and the computations of Section~\ref{sec:num}.  The formalisation is
+published separately from the paper.
 
 \section{Questions}
 \begin{enumerate}

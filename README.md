@@ -23,5 +23,4 @@ Positions are n ≥ 1. A move subtracts a square d = k² > 1 with d | n. The res
 ## Status (2026-12-08)
 - Proved by hand in the notes: classification (40:5–9); D→J reduction (170:80–84); existence of the losing density (170; 178 is shorter and is the referee's recommended main proof).
 - Numerical only: density 0.809046 and λ = 0.525083 (122; referee recompute). No closed form and no rate.
-- Lean, no sorry (axioms propext, Classical.choice, Quot.sound only): the classification, the D→J reduction, and existence of the natural density of the losing sets of games D and J (and of S_J), base 4.
-- Lean, not stated: the density value 1/2 + (2/π²)(1 + λ) (needs the squarefree density 6/π², absent from Mathlib v4.36.0).
+- Lean, no sorry (axioms propext, Classical.choice, Quot.sound only), 2026-12-08: every theorem, lemma, proposition, corollary and worked example of the paper, including the density value 1/2 + (2/π²)(1 + λ) with d(S_J) = 8/π² (via Mathlib's Euler product for ζ(2)), Theorem 6 for general b and B, and Proposition 8. Not formalised: the decimal value λ_∞ = 0.541062… and the Section 9 computations. Details: `lean/README.md`.
