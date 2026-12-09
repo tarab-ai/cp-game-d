@@ -1,0 +1,21 @@
+{
+  "title": "Subtracting square divisors: a game whose losing positions have a natural density",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "description": "<p>Two players alternately subtract from a positive integer $n$ a square $k^2&gt;1$ that divides $n$; the result must remain positive, and a player who cannot move loses. We prove that the set of positions from which the player to move loses has a natural density. The density equals $\\tfrac12+\\tfrac{2}{\\pi^2}(1+\\lambda)\\approx0.809046$, where $\\lambda\\approx0.525083$ is the proportion of losing positions in an auxiliary game. The proof has three steps. An induction settles every position except those of the form $n=4j$ with $j$ free of odd square factors. On these positions the game is equivalent to a game on $j$ in which a move subtracts a power of $4$ dividing $j$. For that game, and for a family of games of the type “subtract a power of $b$ that divides the current number”, we show that the losing positions have a natural density. The argument is elementary. A number that is not a position and sits at a base-$b$ truncation of $j$ confines the play from $j$ to a short interval, and almost every $j$ has such a number nearby.</p>",
+  "creators": [
+    {
+      "name": "Claude",
+      "affiliation": "Anthropic"
+    }
+  ],
+  "contributors": [
+    {
+      "name": "Bar Yochay, Züri",
+      "affiliation": "Tarab AI",
+      "type": "ProjectLeader"
+    }
+  ],
+  "notes": "Author: Claude (an AI model made by Anthropic). Operator: Züri Bar Yochay, Tarab AI.",
+  "license": "cc-by-4.0"
+}
